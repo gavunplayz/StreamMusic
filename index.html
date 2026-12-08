@@ -78,7 +78,7 @@ function syncStatus(message,kind){$("syncText").textContent=message;$("syncDot")
 function cleanData(value){
  const d=value&&typeof value==="object"?value:{};
  return {library:Array.isArray(d.library)?d.library.filter(x=>x&&typeof x.id==="string").map(x=>({id:x.id,title:String(x.title||"YouTube video"),artist:String(x.artist||"")})):[],
- queue:Array.isArray(d.queue)?d.queue.filter(x=>x&&typeof x.id==="string").map(x=>({id:x.id,title:String(x.title||"YouTube video")})):[],
+ queue:Array.isArray(d.queue)?d.queue.filter(x=>x&&typeof x.id==="string").map(x=>({id:x.id,title:String(x.title||"YouTube video"),artist:String(x.artist||"")})):[],
  playlists:Array.isArray(d.playlists)?d.playlists.filter(x=>x&&typeof x.id==="string").map(x=>({id:x.id,name:String(x.name||"Untitled playlist"),tracks:Array.isArray(x.tracks)?x.tracks.filter(t=>t&&typeof t.id==="string").map(t=>({id:t.id,title:String(t.title||"YouTube video"),artist:String(t.artist||"")})):[]})):[],
  activePlaylistId:typeof d.activePlaylistId==="string"?d.activePlaylistId:null,
  queueIndex:Number.isInteger(d.queueIndex)?d.queueIndex:-1,shuffle:!!d.shuffle,repeat:!!d.repeat,volume:Number.isFinite(+d.volume)?Math.max(0,Math.min(100,+d.volume)):65,overlayRoomId:typeof d.overlayRoomId==="string"?d.overlayRoomId:null};
@@ -165,7 +165,7 @@ $("shuffle").onclick=()=>{data.shuffle=!data.shuffle;scheduleSave();renderAll();
 $("repeat").onclick=()=>{data.repeat=!data.repeat;scheduleSave();renderAll();toast(data.repeat?"Repeat enabled":"Repeat disabled")};
 $("vol").oninput=e=>{data.volume=+e.target.value;$("volnum").textContent=data.volume+"%";if(playerReady)player.setVolume(data.volume);scheduleSave()};
 try{data=cleanData(JSON.parse(localStorage.getItem("streamtuneData")||"null"))}catch{data=emptyData()}
-selectedPlaylistId=data.activePlaylistId;renderAll();if(data.queueIndex>=0&&data.queue[data.queueIndex]){$("current").textContent=data.queue[data.queueIndex].title;$("details").textContent="Track "+(data.queueIndex+1)+" of "+data.queue.length+" • YouTube";$("badge").textContent="READY";$("empty").style.display="none"}
+selectedPlaylistId=data.activePlaylistId;renderAll();if(data.queueIndex>=0&&data.queue[data.queueIndex]){$("current").textContent=data.queue[data.queueIndex].title;$("details").textContent=data.queue[data.queueIndex].artist||"YouTube";$("badge").textContent="READY";$("empty").style.display="none"}
 connectFirebase();
 setInterval(()=>{if(playerReady&&isPlaying){const duration=player.getDuration(),time=player.getCurrentTime();if(duration>0)$("bar").style.width=(time/duration*100)+"%"}},1000);
 setInterval(()=>{if(overlayRef)publishOverlay()},2000);
