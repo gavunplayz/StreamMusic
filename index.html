@@ -1,51 +1,168 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080d18">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d18">
 <title>StreamTune — Live Music Console</title>
 <style>
 :root{color-scheme:dark;--bg:#080d18;--panel:#101a2b;--line:#243a58;--blue:#2585ff;--muted:#91a4bd;--text:#edf4ff}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#17345b,transparent 48%),var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
-.app{max-width:1100px;margin:auto;padding:22px 16px 36px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:12px}.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:15px;background:linear-gradient(145deg,#3295ff,#1450b8);display:grid;place-items:center;font-size:26px}h1{font-size:21px;margin:0}.sub{font-size:12px;color:var(--muted);margin-top:4px}.pill,.state{border:1px solid #28517b;background:#102743;color:#8ec4ff;border-radius:99px;padding:7px 11px;font-size:10px;font-weight:800;letter-spacing:1px}
-.layout{display:grid;grid-template-columns:1.2fr .8fr;gap:17px}.panel{background:linear-gradient(180deg,#111d30,#0d1727);border:1px solid var(--line);border-radius:19px;overflow:hidden;box-shadow:0 16px 45px #0003}.head{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}.eyebrow{font-size:10px;color:var(--muted);letter-spacing:1.3px;font-weight:800;text-transform:uppercase}.head h2{font-size:14px;margin:5px 0 0}.player-area{padding:17px}.video{aspect-ratio:16/9;background:#05080e;border-radius:13px;overflow:hidden;border:1px solid #263b59;position:relative}.video iframe{width:100%;height:100%;border:0}.empty{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:9px;text-align:center;color:#91a4bd;pointer-events:none}.music-icon{width:54px;height:54px;border-radius:18px;background:#122b49;display:grid;place-items:center;color:#69b1ff;font-size:27px}.now{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:17px 2px 12px}.track{min-width:0}.track strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.track small{display:block;color:var(--muted);margin-top:5px}.progress{height:5px;background:#25354c;border-radius:9px;overflow:hidden;margin:4px 0 13px}.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#247dff,#65b8ff)}.controls{display:flex;justify-content:center;align-items:center;gap:10px}.control{border:0;background:transparent;color:#b5c6dc;width:44px;height:44px;border-radius:50%;font-size:19px}.control.active{color:#61adff}.control.main{width:58px;height:58px;background:linear-gradient(145deg,#369aff,#1765d1);color:white;font-size:23px}.bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}.btn{border:1px solid var(--line);background:#101e31;color:#b7c8de;border-radius:10px;padding:9px 12px;font-size:12px}.btn.active{border-color:#347fc9;color:#8fc6ff;background:#102b49}.volume{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}input[type=range]{accent-color:#3996ff;width:110px}
-.add{padding:16px 18px;border-top:1px solid var(--line)}.addrow{display:flex;gap:8px;margin-top:10px}.url{min-width:0;flex:1;background:#091321;border:1px solid #29405e;border-radius:11px;padding:13px;color:var(--text);outline:none}.url:focus{border-color:#3996ff}.addbtn{border:0;border-radius:11px;padding:0 18px;background:linear-gradient(145deg,#369aff,#1765d1);color:white;font-weight:750}.hint{font-size:11px;color:var(--muted);line-height:1.5;margin-top:9px}
-.queue{padding:8px 10px 12px;max-height:570px;overflow:auto}.item{display:flex;align-items:center;gap:10px;padding:11px 8px;border-radius:12px;border:1px solid transparent}.item.current{background:#102744;border-color:#254d78}.num{width:22px;text-align:center;color:#7890ad;font-size:12px}.info{min-width:0;flex:1;cursor:pointer}.title{font-size:13px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.urltext{font-size:10px;color:#8296af;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.actions{display:flex;gap:2px}.iconbtn{border:0;background:transparent;color:#8da2bd;border-radius:8px;width:29px;height:30px;font-size:15px}.iconbtn:disabled{opacity:.25}.emptyqueue{text-align:center;padding:35px 15px;color:var(--muted);font-size:13px;line-height:1.6}.foot{text-align:center;color:#7186a1;font-size:11px;line-height:1.55;margin-top:16px}.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,15px);opacity:0;background:#183454;border:1px solid #37618e;padding:11px 15px;border-radius:12px;transition:.2s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:760px){.app{padding:15px 11px 28px}.layout{grid-template-columns:1fr}.queue{max-height:390px}.player-area{padding:13px}}@media(max-width:390px){.addrow{flex-direction:column}.addbtn{padding:12px}.bottom{align-items:flex-start;flex-direction:column}.volume{width:100%;justify-content:space-between}.volume input{flex:1}}
-</style></head>
-<body><main class="app">
-<header><div class="brand"><div class="logo">♫</div><div><h1>StreamTune</h1><div class="sub">Your livestream music console</div></div></div><span class="pill">● STREAM MODE</span></header>
-<div class="layout"><section class="panel"><div class="head"><div><div class="eyebrow">Now playing</div><h2>Music player</h2></div><span class="state" id="status">READY</span></div>
-<div class="player-area"><div class="video"><div id="ytplayer"></div><div class="empty" id="empty"><div class="music-icon">♫</div><b>Your stream starts here</b><small>Add a YouTube link, then press play.</small></div></div>
-<div class="now"><div class="track"><strong id="current">Nothing playing</strong><small id="details">Your selected track will appear here</small></div><span class="state" id="badge">IDLE</span></div><div class="progress"><span id="bar"></span></div>
+button,input{font:inherit}.app{max-width:1180px;margin:auto;padding:22px 16px 36px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:12px}.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:15px;background:linear-gradient(145deg,#3295ff,#1450b8);display:grid;place-items:center;font-size:26px}h1{font-size:21px;margin:0}.sub{font-size:12px;color:var(--muted);margin-top:4px}.pill,.state{border:1px solid #28517b;background:#102743;color:#8ec4ff;border-radius:99px;padding:7px 11px;font-size:10px;font-weight:800;letter-spacing:1px}
+.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:17px}.panel{background:linear-gradient(180deg,#111d30,#0d1727);border:1px solid var(--line);border-radius:19px;overflow:hidden;box-shadow:0 16px 45px #0003}.head{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}.eyebrow{font-size:10px;color:var(--muted);letter-spacing:1.3px;font-weight:800;text-transform:uppercase}.head h2{font-size:14px;margin:5px 0 0}.player-area{padding:17px}.video{aspect-ratio:16/9;background:#05080e;border-radius:13px;overflow:hidden;border:1px solid #263b59;position:relative}.video iframe{width:100%;height:100%;border:0}.empty{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:9px;text-align:center;color:#91a4bd;pointer-events:none}.music-icon{width:54px;height:54px;border-radius:18px;background:#122b49;display:grid;place-items:center;color:#69b1ff;font-size:27px}.now{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:17px 2px 12px}.track{min-width:0}.track strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.track small{display:block;color:var(--muted);margin-top:5px}.progress{height:5px;background:#25354c;border-radius:9px;overflow:hidden;margin:4px 0 13px}.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#247dff,#65b8ff)}.controls{display:flex;justify-content:center;align-items:center;gap:10px}.control{border:0;background:transparent;color:#b5c6dc;width:44px;height:44px;border-radius:50%;font-size:19px}.control.active{color:#61adff}.control.main{width:58px;height:58px;background:linear-gradient(145deg,#369aff,#1765d1);color:white;font-size:23px}.bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}.btn{border:1px solid var(--line);background:#101e31;color:#b7c8de;border-radius:10px;padding:9px 12px;font-size:12px;cursor:pointer}.btn.active{border-color:#347fc9;color:#8fc6ff;background:#102b49}.btn.primary{background:linear-gradient(145deg,#369aff,#1765d1);border:0;color:white;font-weight:750}.btn.danger{color:#ff9eaa}.volume{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}input[type=range]{accent-color:#3996ff;width:110px}
+.add{padding:16px 18px;border-top:1px solid var(--line)}.addrow{display:flex;gap:8px;margin-top:10px}.url,.textinput{min-width:0;flex:1;background:#091321;border:1px solid #29405e;border-radius:11px;padding:13px;color:var(--text);outline:none;width:100%}.url:focus,.textinput:focus{border-color:#3996ff}.hint{font-size:11px;color:var(--muted);line-height:1.5;margin-top:9px}.tabs{display:flex;gap:6px;padding:12px 14px;border-bottom:1px solid var(--line);overflow-x:auto}.tab{white-space:nowrap;border:1px solid transparent;background:transparent;color:#9db0c9;border-radius:9px;padding:9px 12px;font-size:12px;cursor:pointer}.tab.active{background:#102b49;border-color:#2b5b8e;color:#9bceff}
+.section-tools{display:flex;gap:8px;padding:13px 14px 5px;align-items:center}.section-tools .textinput{padding:10px 12px;font-size:12px}.scroll-list{padding:8px 10px 14px;max-height:440px;overflow:auto}.item{display:flex;align-items:center;gap:10px;padding:11px 8px;border-radius:12px;border:1px solid transparent}.item.current{background:#102744;border-color:#254d78}.num{width:22px;text-align:center;color:#7890ad;font-size:12px}.info{min-width:0;flex:1;cursor:pointer}.title{font-size:13px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.urltext{font-size:10px;color:#8296af;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.actions{display:flex;gap:2px;align-items:center}.iconbtn{border:0;background:transparent;color:#8da2bd;border-radius:8px;width:30px;height:30px;font-size:15px;cursor:pointer}.iconbtn:disabled{opacity:.25;cursor:default}.emptyqueue{text-align:center;padding:35px 15px;color:var(--muted);font-size:13px;line-height:1.6}.playlist-card{margin:8px 5px;padding:13px;border:1px solid var(--line);border-radius:12px;background:#0c1829;display:flex;align-items:center;gap:10px}.playlist-card.selected{border-color:#398ce4;background:#102744}.playlist-name{min-width:0;flex:1}.playlist-name strong{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.playlist-name small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.inline-form{display:flex;gap:8px;padding:12px 14px}.inline-form .textinput{min-width:0}.foot{text-align:center;color:#7186a1;font-size:11px;line-height:1.55;margin-top:16px}.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,15px);opacity:0;background:#183454;border:1px solid #37618e;padding:11px 15px;border-radius:12px;transition:.2s;pointer-events:none;z-index:5}.toast.show{opacity:1;transform:translate(-50%,0)}.sync{font-size:10px;color:#9bb0ca;display:flex;align-items:center;gap:6px}.dot{width:7px;height:7px;border-radius:50%;background:#e4b65d}.dot.ok{background:#46d69a}.dot.bad{background:#ff7b88}
+@media(max-width:800px){.app{padding:15px 11px 28px}.layout{grid-template-columns:1fr}.scroll-list{max-height:390px}.player-area{padding:13px}}@media(max-width:410px){.addrow,.inline-form{flex-direction:column}.addrow .btn,.inline-form .btn{padding:12px}.bottom{align-items:flex-start;flex-direction:column}.volume{width:100%;justify-content:space-between}.volume input{flex:1}.pill{font-size:9px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header><div class="brand"><div class="logo">♫</div><div><h1>StreamTune</h1><div class="sub">Your livestream music console</div></div></div><div style="display:grid;justify-items:end;gap:6px"><span class="pill">● STREAM MODE</span><span class="sync"><i class="dot" id="syncDot"></i><span id="syncText">Connecting to cloud…</span></span></div></header>
+<div class="layout">
+<section class="panel">
+<div class="head"><div><div class="eyebrow">Now playing</div><h2>Music player</h2></div><span class="state" id="status">READY</span></div>
+<div class="player-area">
+<div class="video"><div id="ytplayer"></div><div class="empty" id="empty"><div class="music-icon">♫</div><b>Your stream starts here</b><small>Add a YouTube link, then press play.</small></div></div>
+<div class="now"><div class="track"><strong id="current">Nothing playing</strong><small id="details">Choose a song from your library or queue</small></div><span class="state" id="badge">IDLE</span></div>
+<div class="progress"><span id="bar"></span></div>
 <div class="controls"><button class="control" id="shuffle" aria-label="Shuffle">⤨</button><button class="control" id="prev" aria-label="Previous">|◀</button><button class="control main" id="play" aria-label="Play">▶</button><button class="control" id="next" aria-label="Next">▶|</button><button class="control" id="repeat" aria-label="Repeat">↻</button></div>
-<div class="bottom"><button class="btn" id="clear">Clear queue</button><label class="volume">🔊 Volume <input id="vol" type="range" min="0" max="100" value="65"><span id="volnum">65%</span></label></div></div>
-<div class="add"><div class="eyebrow">Add music</div><div class="addrow"><input class="url" id="link" type="url" placeholder="Paste a YouTube video link…" autocomplete="off"><button class="addbtn" id="add">＋ Add</button></div><div class="hint">Supports youtube.com/watch, youtu.be, Shorts, and YouTube live links. Playback uses YouTube's official embedded player.</div></div></section>
-<section class="panel"><div class="head"><div><div class="eyebrow">Up next</div><h2>Your queue <span id="count" style="color:var(--muted);font-weight:500">(0)</span></h2></div><button class="btn" id="save">Save ✓</button></div><div class="queue" id="list"><div class="emptyqueue">Your queue is empty.<br>Add a YouTube link to get started.</div></div></section></div>
-<div class="foot">Your queue is saved on this device. YouTube playback needs an internet connection; some videos may block embedding or contain ads. Only play music you have permission to broadcast.</div></main><div class="toast" id="toast"></div>
-<script>
-let queue=[],index=-1,player=null,ready=false,playing=false,shuffled=false,repeated=false;
-const $=id=>document.getElementById(id);
-function note(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(note.t);note.t=setTimeout(()=>$('toast').classList.remove('show'),2400)}
-function getId(s){try{let u=new URL(s.trim()),id='';if(u.hostname==='youtu.be')id=u.pathname.split('/').filter(Boolean)[0]||'';else if(u.hostname.includes('youtube.com')){if(u.pathname==='/watch')id=u.searchParams.get('v')||'';else if(/^\/(shorts|embed|live)\//.test(u.pathname))id=u.pathname.split('/')[2]||''}return /^[\w-]{11}$/.test(id)?id:null}catch{return null}}
-function persist(){try{localStorage.setItem('streamtuneQueue',JSON.stringify(queue));localStorage.setItem('streamtuneIndex',index)}catch{}}
-function render(){ $('count').textContent='('+queue.length+')';let list=$('list');list.replaceChildren();if(!queue.length){list.innerHTML='<div class="emptyqueue">Your queue is empty.<br>Add a YouTube link to get started.</div>';return}
-queue.forEach((t,i)=>{let row=document.createElement('div');row.className='item'+(i===index?' current':'');let n=document.createElement('div');n.className='num';n.textContent=i===index?'♫':i+1;let info=document.createElement('div');info.className='info';let title=document.createElement('div');title.className='title';title.textContent=t.title;let url=document.createElement('div');url.className='urltext';url.textContent='youtube.com/watch?v='+t.id;info.append(title,url);info.onclick=()=>select(i,true);let acts=document.createElement('div');acts.className='actions';[['↑',i===0,()=>move(i,-1)],['↓',i===queue.length-1,()=>move(i,1)],['×',false,()=>remove(i)]].forEach(([s,disabled,fn])=>{let b=document.createElement('button');b.className='iconbtn';b.textContent=s;b.disabled=disabled;b.onclick=fn;acts.append(b)});row.append(n,info,acts);list.append(row)})}
-function add(){let raw=$('link').value.trim(),id=getId(raw);if(!id){note('Enter a valid YouTube video URL.');return}if(queue.some(t=>t.id===id)){note('That video is already queued.');return}queue.push({id,title:'YouTube video'});$('link').value='';persist();render();note('Added to queue.');if(index<0)select(0,false)}
-function select(i,auto=true){if(i<0||i>=queue.length)return;index=i;$('current').textContent=queue[i].title;$('details').textContent='Track '+(i+1)+' of '+queue.length+' • YouTube';$('badge').textContent=auto?'LOADING':'SELECTED';$('status').textContent=auto?'LOADING':'PAUSED';$('empty').style.display='none';render();persist();if(ready){if(auto)player.loadVideoById(queue[i].id);else player.cueVideoById(queue[i].id)}else if(auto)note('Player is still loading. Press play in a moment.');playing=auto;$('play').textContent=auto?'Ⅱ':'▶'}
-function move(i,d){let j=i+d;if(j<0||j>=queue.length)return;[queue[i],queue[j]]=[queue[j],queue[i]];if(index===i)index=j;else if(index===j)index=i;persist();render()}
-function remove(i){queue.splice(i,1);if(i===index){if(queue.length)select(Math.min(i,queue.length-1),playing);else stop()}else if(i<index)index--;persist();render()}
-function stop(){if(ready)player.stopVideo();index=-1;playing=false;$('current').textContent='Nothing playing';$('details').textContent='Your selected track will appear here';$('badge').textContent='IDLE';$('status').textContent='READY';$('play').textContent='▶';$('empty').style.display='grid';$('bar').style.width='0%';persist();render()}
-function next(){if(!queue.length)return;if(!repeated&&index===queue.length-1&&!shuffled){stop();return}let n=index+1;if(shuffled&&queue.length>1){do{n=Math.floor(Math.random()*queue.length)}while(n===index)}else n%=queue.length;select(n,true)}
-function previous(){if(!queue.length)return;if(ready&&player.getCurrentTime()>3){player.seekTo(0,true);return}select(Math.max(0,index-1),true)}
-function toggle(){if(index<0){if(queue.length)select(0,true);else note('Add a YouTube link first.');return}if(!ready){note('YouTube player is loading.');return}if(playing)player.pauseVideo();else player.playVideo()}
-function state(e){if(e.data===1){playing=true;$('play').textContent='Ⅱ';$('status').textContent='PLAYING';$('badge').textContent='PLAYING'}else if(e.data===2){playing=false;$('play').textContent='▶';$('status').textContent='PAUSED';$('badge').textContent='PAUSED'}else if(e.data===0){if(repeated)player.seekTo(0,true);else next()}else if(e.data===3)$('status').textContent='BUFFERING'}
-function init(){player=new YT.Player('ytplayer',{height:'100%',width:'100%',videoId:'',playerVars:{playsinline:1,rel:0,iv_load_policy:3},events:{onReady:()=>{ready=true;player.setVolume(+$('vol').value);if(index>=0)player.cueVideoById(queue[index].id)},onStateChange:state,onError:()=>{note('This video cannot be embedded. Try another link.');$('status').textContent='UNAVAILABLE';playing=false;$('play').textContent='▶'}}})}
-window.onYouTubeIframeAPIReady=init;let api=document.createElement('script');api.src='https://www.youtube.com/iframe_api';document.head.append(api);
-$('add').onclick=add;$('link').onkeydown=e=>{if(e.key==='Enter')add()};$('play').onclick=toggle;$('next').onclick=next;$('prev').onclick=previous;
-$('shuffle').onclick=()=>{shuffled=!shuffled;$('shuffle').classList.toggle('active',shuffled);note(shuffled?'Shuffle enabled':'Shuffle disabled')};
-$('repeat').onclick=()=>{repeated=!repeated;$('repeat').classList.toggle('active',repeated);note(repeated?'Repeat enabled':'Repeat disabled')};
-$('clear').onclick=()=>{queue=[];stop();note('Queue cleared.')};$('save').onclick=()=>{persist();note('Queue saved on this device.')};
-$('vol').oninput=e=>{let v=+e.target.value;$('volnum').textContent=v+'%';if(ready)player.setVolume(v)};
-try{queue=JSON.parse(localStorage.getItem('streamtuneQueue')||'[]');index=+(localStorage.getItem('streamtuneIndex')??-1);if(index>=queue.length)index=-1}catch{queue=[];index=-1}render();if(index>=0&&queue[index]){$('current').textContent=queue[index].title;$('details').textContent='Track '+(index+1)+' of '+queue.length+' • YouTube';$('badge').textContent='READY'}
-setInterval(()=>{if(ready&&playing){let d=player.getDuration(),t=player.getCurrentTime();if(d>0)$('bar').style.width=(t/d*100)+'%'}},1000);
-</script></body></html>
+<div class="bottom"><button class="btn" id="clear">Clear queue</button><label class="volume">🔊 Volume <input id="vol" type="range" min="0" max="100" value="65"><span id="volnum">65%</span></label></div>
+</div>
+<div class="add"><div class="eyebrow">Add a YouTube song to your library</div><div class="addrow"><input class="url" id="link" type="url" placeholder="Paste a YouTube video link…" autocomplete="off"><button class="btn primary" id="add">＋ Add to library</button></div><div class="hint">Supports youtube.com/watch, youtu.be, Shorts, and YouTube live links. Songs are stored as YouTube links and played through YouTube's official embedded player.</div></div>
+</section>
+<section class="panel">
+<div class="head"><div><div class="eyebrow">Your music collection</div><h2 id="rightTitle">Library</h2></div><span class="state" id="rightCount">0 SONGS</span></div>
+<div class="tabs"><button class="tab active" data-tab="library">Library</button><button class="tab" data-tab="queue">Queue</button><button class="tab" data-tab="playlists">Playlists</button></div>
+<div id="libraryView">
+<div class="section-tools"><input class="textinput" id="search" placeholder="Search your library…"></div>
+<div class="scroll-list" id="libraryList"></div>
+</div>
+<div id="queueView" hidden>
+<div class="section-tools"><span class="hint" style="margin:0">Reorder with the arrows. Queue order controls playback.</span><button class="btn" id="saveQueue">Save queue</button></div>
+<div class="scroll-list" id="queueList"></div>
+</div>
+<div id="playlistsView" hidden>
+<div class="inline-form"><input class="textinput" id="playlistName" placeholder="New playlist name…"><button class="btn primary" id="createPlaylist">＋ Create</button></div>
+<div class="scroll-list" id="playlistList"></div>
+<div id="playlistDetail" hidden>
+<div class="head"><div><div class="eyebrow">Selected playlist</div><h2 id="detailName">Playlist</h2></div><button class="btn primary" id="playPlaylist">▶ Play playlist</button></div>
+<div class="section-tools"><span class="hint" style="margin:0">Add songs from your library using the ＋ button.</span></div>
+<div class="scroll-list" id="playlistTracks"></div>
+</div>
+</div>
+</section>
+</div>
+<div class="foot">Cloud sync uses Firebase Realtime Database. Your music collection is saved to your account's private data path. YouTube playback needs an internet connection; some videos may block embedding or contain ads. Only play music you have permission to broadcast.</div>
+</main>
+<div class="toast" id="toast"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyCDq7ATIKckRgr3STq41bUkzRDy5lvU_P8",
+ authDomain: "leaderboard-186dc.firebaseapp.com",
+ databaseURL: "https://leaderboard-186dc-default-rtdb.firebaseio.com",
+ projectId: "leaderboard-186dc",
+ storageBucket: "leaderboard-186dc.firebasestorage.app",
+ messagingSenderId: "575588383327",
+ appId: "1:575588383327:web:6b44b2567c60d627ddf9ea"
+};
+const $ = id => document.getElementById(id);
+const emptyData = () => ({library:[],queue:[],playlists:[],activePlaylistId:null,queueIndex:-1,shuffle:false,repeat:false,volume:65});
+let data = emptyData(), currentTab = "library", selectedPlaylistId = null, player = null, playerReady = false, isPlaying = false, cloudReady = false, applyingRemote = false, saveTimer = null, dbRef = null;
+let auth = null, db = null, unsubscribe = null;
+function toast(message){$("toast").textContent=message;$("toast").classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>$("toast").classList.remove("show"),2500)}
+function syncStatus(message,kind){$("syncText").textContent=message;$("syncDot").className="dot"+(kind==="ok"?" ok":kind==="bad"?" bad":"")}
+function cleanData(value){
+ const d=value&&typeof value==="object"?value:{};
+ return {library:Array.isArray(d.library)?d.library.filter(x=>x&&typeof x.id==="string").map(x=>({id:x.id,title:String(x.title||"YouTube video")})):[],
+ queue:Array.isArray(d.queue)?d.queue.filter(x=>x&&typeof x.id==="string").map(x=>({id:x.id,title:String(x.title||"YouTube video")})):[],
+ playlists:Array.isArray(d.playlists)?d.playlists.filter(x=>x&&typeof x.id==="string").map(x=>({id:x.id,name:String(x.name||"Untitled playlist"),tracks:Array.isArray(x.tracks)?x.tracks.filter(t=>t&&typeof t.id==="string").map(t=>({id:t.id,title:String(t.title||"YouTube video")})):[]})):[],
+ activePlaylistId:typeof d.activePlaylistId==="string"?d.activePlaylistId:null,
+ queueIndex:Number.isInteger(d.queueIndex)?d.queueIndex:-1,shuffle:!!d.shuffle,repeat:!!d.repeat,volume:Number.isFinite(+d.volume)?Math.max(0,Math.min(100,+d.volume)):65};
+}
+function localSave(){try{localStorage.setItem("streamtuneData",JSON.stringify(data))}catch(e){console.warn("Local save failed",e)}}
+function scheduleSave(){localSave();if(!cloudReady||applyingRemote)return;clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{try{await set(dbRef,data);syncStatus("Synced to Firebase","ok")}catch(e){console.error(e);syncStatus("Cloud save failed","bad");toast("Firebase save failed. Check your database rules.")}},350)}
+function applyData(next){data=cleanData(next);if(data.queueIndex>=data.queue.length)data.queueIndex=-1;applyingRemote=true;localSave();renderAll();if(data.queueIndex>=0){const t=data.queue[data.queueIndex];$("current").textContent=t.title;$("details").textContent="Track "+(data.queueIndex+1)+" of "+data.queue.length+" • YouTube";$("badge").textContent="READY";$("empty").style.display="none";if(playerReady)player.cueVideoById(t.id)}else resetDisplay();setTimeout(()=>{applyingRemote=false},0)}
+async function connectFirebase(){
+ try{
+  const app=initializeApp(firebaseConfig),authInstance=getAuth(app);db=getDatabase(app);auth=authInstance;
+  await signInAnonymously(auth);
+  onAuthStateChanged(auth,user=>{
+   if(!user)return;
+   dbRef=ref(db,"streamtune/users/"+user.uid);
+   if(unsubscribe)unsubscribe();
+   unsubscribe=onValue(dbRef,snap=>{
+    const remote=snap.val();
+    if(remote){applyData(remote)}else{cloudReady=true;scheduleSave()}
+    cloudReady=true;syncStatus("Synced to Firebase","ok");
+   },error=>{console.error(error);cloudReady=false;syncStatus("Firebase unavailable","bad")});
+  });
+ }catch(error){console.error("Firebase connection:",error);syncStatus("Local save only — Firebase setup needed","bad");toast("Firebase needs Anonymous Auth and database rules enabled.")}
+}
+function getVideoId(value){try{const u=new URL(value.trim());let id="";if(u.hostname==="youtu.be")id=u.pathname.split("/").filter(Boolean)[0]||"";else if(u.hostname.includes("youtube.com")){if(u.pathname==="/watch")id=u.searchParams.get("v")||"";else if(/^\/(shorts|embed|live)\//.test(u.pathname))id=u.pathname.split("/")[2]||""}return /^[\w-]{11}$/.test(id)?id:null}catch{return null}}
+function songExists(list,id){return list.some(x=>x.id===id)}
+function makeId(){return "p"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function renderSongList(container,list,mode){
+ container.replaceChildren();
+ if(!list.length){const e=document.createElement("div");e.className="emptyqueue";e.textContent=mode==="queue"?"Your queue is empty. Add songs from your library.":mode==="playlist"?"This playlist is empty. Add songs from your library.":"Your library is empty. Paste a YouTube link above to add your first song.";container.append(e);return}
+ list.forEach((song,i)=>{
+  const row=document.createElement("div");row.className="item"+(mode==="queue"&&i===data.queueIndex?" current":"");
+  const num=document.createElement("div");num.className="num";num.textContent=mode==="queue"&&i===data.queueIndex?"♫":String(i+1);
+  const info=document.createElement("div");info.className="info";const title=document.createElement("div");title.className="title";title.textContent=song.title;const url=document.createElement("div");url.className="urltext";url.textContent="youtube.com/watch?v="+song.id;info.append(title,url);
+  info.onclick=()=>{if(mode==="queue")playAt(i);else{data.queue=[{id:song.id,title:song.title}];data.queueIndex=0;scheduleSave();renderAll();playAt(0)}};
+  const actions=document.createElement("div");actions.className="actions";
+  const addButton=(label,disabled,fn)=>{const b=document.createElement("button");b.className="iconbtn";b.textContent=label;b.disabled=!!disabled;b.title=label==="＋"?"Add to queue":label==="×"?"Remove":"Reorder";b.onclick=fn;actions.append(b)};
+  if(mode==="library"){addButton("＋",false,()=>{if(!songExists(data.queue,song.id)){data.queue.push(song);scheduleSave();renderAll();toast("Added to queue")}else toast("Already in queue")});}
+  if(mode==="queue"){addButton("↑",i===0,()=>{[data.queue[i-1],data.queue[i]]=[data.queue[i],data.queue[i-1]];if(data.queueIndex===i)data.queueIndex=i-1;else if(data.queueIndex===i-1)data.queueIndex=i;scheduleSave();renderAll()});addButton("↓",i===list.length-1,()=>{[data.queue[i+1],data.queue[i]]=[data.queue[i],data.queue[i+1]];if(data.queueIndex===i)data.queueIndex=i+1;else if(data.queueIndex===i+1)data.queueIndex=i;scheduleSave();renderAll()});addButton("×",false,()=>{data.queue.splice(i,1);if(i===data.queueIndex){data.queueIndex=data.queue.length?Math.min(i,data.queue.length-1):-1;if(data.queueIndex>=0)playAt(data.queueIndex);else stopPlayback()}else if(i<data.queueIndex)data.queueIndex--;scheduleSave();renderAll()})}
+  if(mode==="playlist"){addButton("＋",false,()=>{const p=data.playlists.find(x=>x.id===selectedPlaylistId);if(p&&!songExists(p.tracks,song.id)){p.tracks.push(song);scheduleSave();renderAll();toast("Added to playlist")}else toast("Already in this playlist")});}
+  row.append(num,info,actions);container.append(row);
+ });
+}
+function renderPlaylists(){
+ const wrap=$("playlistList");wrap.replaceChildren();
+ if(!data.playlists.length){const e=document.createElement("div");e.className="emptyqueue";e.textContent="No playlists yet. Create one above.";wrap.append(e)}
+ data.playlists.forEach(p=>{const card=document.createElement("div");card.className="playlist-card"+(selectedPlaylistId===p.id?" selected":"");const name=document.createElement("div");name.className="playlist-name";const strong=document.createElement("strong");strong.textContent=p.name;const small=document.createElement("small");small.textContent=p.tracks.length+" songs";name.append(strong,small);const open=document.createElement("button");open.className="btn";open.textContent="Open";open.onclick=()=>{selectedPlaylistId=p.id;data.activePlaylistId=p.id;scheduleSave();renderAll()};const rename=document.createElement("button");rename.className="iconbtn";rename.textContent="✎";rename.title="Rename playlist";rename.onclick=()=>{const value=prompt("New playlist name:",p.name);if(value&&value.trim()){p.name=value.trim().slice(0,60);scheduleSave();renderAll()}};const del=document.createElement("button");del.className="iconbtn";del.textContent="×";del.title="Delete playlist";del.onclick=()=>{if(confirm("Delete playlist “"+p.name+"”?")){data.playlists=data.playlists.filter(x=>x.id!==p.id);if(selectedPlaylistId===p.id)selectedPlaylistId=null;scheduleSave();renderAll()}};card.append(name,open,rename,del);wrap.append(card)});
+ const p=data.playlists.find(x=>x.id===selectedPlaylistId);$("playlistDetail").hidden=!p;
+ if(p){$("detailName").textContent=p.name;renderSongList($("playlistTracks"),p.tracks,"playlist")}
+}
+function renderAll(){
+ const q=$("search").value.toLowerCase();renderSongList($("libraryList"),data.library.filter(s=>s.title.toLowerCase().includes(q)||s.id.includes(q)),"library");
+ renderSongList($("queueList"),data.queue,"queue");renderPlaylists();
+ $("rightCount").textContent=currentTab==="library"?data.library.length+" SONGS":currentTab==="queue"?data.queue.length+" SONGS":data.playlists.length+" PLAYLISTS";
+ $("libraryView").hidden=currentTab!=="library";$("queueView").hidden=currentTab!=="queue";$("playlistsView").hidden=currentTab!=="playlists";
+ $("rightTitle").textContent=currentTab==="library"?"Library":currentTab==="queue"?"Queue":"Playlists";
+ document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===currentTab));
+ $("shuffle").classList.toggle("active",data.shuffle);$("repeat").classList.toggle("active",data.repeat);$("vol").value=data.volume;$("volnum").textContent=data.volume+"%";
+}
+function resetDisplay(){$("current").textContent="Nothing playing";$("details").textContent="Choose a song from your library or queue";$("badge").textContent="IDLE";$("status").textContent="READY";$("play").textContent="▶";$("empty").style.display="grid";$("bar").style.width="0%";isPlaying=false}
+function playAt(i){if(i<0||i>=data.queue.length)return;data.queueIndex=i;const song=data.queue[i];$("current").textContent=song.title;$("details").textContent="Track "+(i+1)+" of "+data.queue.length+" • YouTube";$("badge").textContent="LOADING";$("status").textContent="LOADING";$("empty").style.display="none";$("play").textContent="Ⅱ";isPlaying=true;scheduleSave();renderAll();if(playerReady)player.loadVideoById(song.id);else toast("YouTube player is loading — press play again shortly")}
+function stopPlayback(){if(playerReady)player.stopVideo();data.queueIndex=-1;resetDisplay();scheduleSave();renderAll()}
+function playNext(){if(!data.queue.length)return;if(!data.repeat&&data.queueIndex===data.queue.length-1&&!data.shuffle){stopPlayback();return}let next=data.queueIndex+1;if(data.shuffle&&data.queue.length>1){do{next=Math.floor(Math.random()*data.queue.length)}while(next===data.queueIndex)}else next=(next+data.queue.length)%data.queue.length;playAt(next)}
+function playPrevious(){if(!data.queue.length)return;if(playerReady&&player.getCurrentTime()>3){player.seekTo(0,true);return}playAt(Math.max(0,data.queueIndex-1))}
+function togglePlay(){if(data.queueIndex<0){if(data.queue.length)playAt(0);else toast("Add a song to your library first.");return}if(!playerReady){toast("YouTube player is still loading.");return}if(isPlaying)player.pauseVideo();else player.playVideo()}
+function onPlayerState(e){if(e.data===1){isPlaying=true;$("play").textContent="Ⅱ";$("status").textContent="PLAYING";$("badge").textContent="PLAYING"}else if(e.data===2){isPlaying=false;$("play").textContent="▶";$("status").textContent="PAUSED";$("badge").textContent="PAUSED"}else if(e.data===0){if(data.repeat&&playerReady)player.seekTo(0,true);else playNext()}else if(e.data===3)$("status").textContent="BUFFERING"}
+function initPlayer(){player=new YT.Player("ytplayer",{height:"100%",width:"100%",videoId:"",playerVars:{playsinline:1,rel:0,iv_load_policy:3},events:{onReady:()=>{playerReady=true;player.setVolume(data.volume);if(data.queueIndex>=0)player.cueVideoById(data.queue[data.queueIndex].id)},onStateChange:onPlayerState,onError:()=>{toast("This video cannot be embedded. Try another link.");$("status").textContent="UNAVAILABLE";isPlaying=false;$("play").textContent="▶"}}})}
+window.onYouTubeIframeAPIReady=initPlayer;const yt=document.createElement("script");yt.src="https://www.youtube.com/iframe_api";document.head.append(yt);
+$("add").onclick=()=>{const id=getVideoId($("link").value);if(!id){toast("Enter a valid YouTube video URL.");return}if(songExists(data.library,id)){toast("That song is already in your library.");return}const song={id,title:"YouTube video"};data.library.push(song);$("link").value="";scheduleSave();renderAll();toast("Added to your library")};
+$("link").onkeydown=e=>{if(e.key==="Enter")$("add").click()};
+$("search").oninput=renderAll;
+$("createPlaylist").onclick=()=>{const name=$("playlistName").value.trim();if(!name){toast("Enter a playlist name.");return}const p={id:makeId(),name:name.slice(0,60),tracks:[]};data.playlists.push(p);selectedPlaylistId=p.id;data.activePlaylistId=p.id;$("playlistName").value="";scheduleSave();renderAll();toast("Playlist created")};
+$("playlistName").onkeydown=e=>{if(e.key==="Enter")$("createPlaylist").click()};
+$("playPlaylist").onclick=()=>{const p=data.playlists.find(x=>x.id===selectedPlaylistId);if(!p||!p.tracks.length){toast("This playlist is empty.");return}data.queue=p.tracks.slice();data.queueIndex=-1;currentTab="queue";scheduleSave();renderAll();playAt(0)};
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{currentTab=t.dataset.tab;renderAll()});
+$("saveQueue").onclick=()=>{scheduleSave();toast("Queue saved")};
+$("clear").onclick=()=>{data.queue=[];stopPlayback();toast("Queue cleared")};
+$("play").onclick=togglePlay;$("next").onclick=playNext;$("prev").onclick=playPrevious;
+$("shuffle").onclick=()=>{data.shuffle=!data.shuffle;scheduleSave();renderAll();toast(data.shuffle?"Shuffle enabled":"Shuffle disabled")};
+$("repeat").onclick=()=>{data.repeat=!data.repeat;scheduleSave();renderAll();toast(data.repeat?"Repeat enabled":"Repeat disabled")};
+$("vol").oninput=e=>{data.volume=+e.target.value;$("volnum").textContent=data.volume+"%";if(playerReady)player.setVolume(data.volume);scheduleSave()};
+try{data=cleanData(JSON.parse(localStorage.getItem("streamtuneData")||"null"))}catch{data=emptyData()}
+selectedPlaylistId=data.activePlaylistId;renderAll();if(data.queueIndex>=0&&data.queue[data.queueIndex]){$("current").textContent=data.queue[data.queueIndex].title;$("details").textContent="Track "+(data.queueIndex+1)+" of "+data.queue.length+" • YouTube";$("badge").textContent="READY";$("empty").style.display="none"}
+connectFirebase();
+setInterval(()=>{if(playerReady&&isPlaying){const duration=player.getDuration(),time=player.getCurrentTime();if(duration>0)$("bar").style.width=(time/duration*100)+"%"}},1000);
+</script>
+</body>
+</html>
