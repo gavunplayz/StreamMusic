@@ -98,10 +98,11 @@ async function connectFirebase(){
    if(unsubscribe)unsubscribe();
    unsubscribe=onValue(dbRef,snap=>{
     const remote=snap.val();
-    if(remote){applyData(remote)}else{cloudReady=true;scheduleSave()}
+    if(remote){applyData(remote)}
+    cloudReady=true;
     if(!data.overlayRoomId){data.overlayRoomId=makeId()+makeId();scheduleSave()}
     overlayRef=ref(db,"streamtune/overlays/"+data.overlayRoomId);updateOverlayLink();publishOverlay();
-    cloudReady=true;syncStatus("Synced to Firebase","ok");
+    syncStatus("Synced to Firebase","ok");
    },error=>{console.error(error);cloudReady=false;syncStatus("Firebase unavailable","bad")});
   });
  }catch(error){console.error("Firebase connection:",error);syncStatus("Local save only — Firebase setup needed","bad");toast("Firebase needs Anonymous Auth and database rules enabled.")}
