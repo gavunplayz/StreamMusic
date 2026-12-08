@@ -61,7 +61,7 @@ import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gsta
 import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
 const firebaseConfig = {
- apiKey: "AIzaSyCDq7ATIKckRgr3STq41bUkzRDy5lvU_P8",
+ apiKey: "AIzaSyCDq7ATIKckRgr3STq41bUkz3ZRDy5lvU_P8",
  authDomain: "leaderboard-186dc.firebaseapp.com",
  databaseURL: "https://leaderboard-186dc-default-rtdb.firebaseio.com",
  projectId: "leaderboard-186dc",
@@ -86,7 +86,7 @@ function cleanData(value){
 function localSave(){try{localStorage.setItem("streamtuneData",JSON.stringify(data))}catch(e){console.warn("Local save failed",e)}}
 function scheduleSave(){localSave();if(!cloudReady||applyingRemote)return;clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{try{await set(dbRef,data);syncStatus("Synced to Firebase","ok")}catch(e){console.error(e);syncStatus("Cloud save failed","bad");toast("Firebase save failed. Check your database rules.")}},350)}
 function updateOverlayLink(){const b=$("copyOverlay");if(!b||!data.overlayRoomId)return;const u=new URL("overlay.html",location.href);u.searchParams.set("room",data.overlayRoomId);b.dataset.url=u.href}
-async function publishOverlay(){if(!overlayRef)return;const song=data.queue[data.queueIndex]||null;let position=0,duration=0;try{if(playerReady){position=player.getCurrentTime()||0;duration=player.getDuration()||0}}catch{}const payload={ownerUid:auth?.currentUser?.uid||"",title:song?.title||"",artist:song?.artist||"",videoId:song?.id||"",position,duration,playing:!!(song&&isPlaying),updatedAt:Date.now()};try{await set(overlayRef,payload)}catch(e){console.warn("Overlay sync failed",e)}}
+async function publishOverlay(){if(!overlayRef)return;const song=data.queue[data.queueIndex]||null;let position=0,duration=0;try{if(playerReady){position=player.getCurrentTime()||0;duration=player.getDuration()||0}}catch{}const payload={ownerUid:auth?.currentUser?.uid||"",title:song?.title||"",artist:song?.artist||"",videoId:song?.id||"",position,duration,playing:!!(song&&isPlaying),volume:data.volume,updatedAt:Date.now()};try{await set(overlayRef,payload)}catch(e){console.warn("Overlay sync failed",e)}}
 function applyData(next){const oldTrack=data.queue[data.queueIndex];const oldTrackId=oldTrack?.id||null;const oldIndex=data.queueIndex;data=cleanData(next);if(data.queueIndex>=data.queue.length)data.queueIndex=-1;const newTrack=data.queue[data.queueIndex];const newTrackId=newTrack?.id||null;const trackChanged=newTrackId!==oldTrackId||data.queueIndex!==oldIndex;applyingRemote=true;localSave();renderAll();if(newTrack){$("current").textContent=newTrack.title;$("details").textContent=newTrack.artist||"YouTube";$("empty").style.display="none";if(trackChanged){$("badge").textContent="READY";$("status").textContent="READY";if(playerReady)player.cueVideoById(newTrack.id)}}else if(trackChanged){resetDisplay()}setTimeout(()=>{applyingRemote=false;publishOverlay()},0)}
 async function connectFirebase(){
  try{
@@ -149,7 +149,7 @@ function playNext(){if(!data.queue.length)return;if(!data.repeat&&data.queueInde
 function playPrevious(){if(!data.queue.length)return;if(playerReady&&player.getCurrentTime()>3){player.seekTo(0,true);return}playAt(Math.max(0,data.queueIndex-1))}
 function togglePlay(){if(data.queueIndex<0){if(data.queue.length)playAt(0);else toast("Add a song to your library first.");return}if(!playerReady){toast("YouTube player is still loading.");return}if(isPlaying)player.pauseVideo();else player.playVideo()}
 function onPlayerState(e){if(e.data===1){isPlaying=true;$("play").textContent="Ⅱ";$("status").textContent="PLAYING";$("badge").textContent="PLAYING";publishOverlay()}else if(e.data===2){isPlaying=false;$("play").textContent="▶";$("status").textContent="PAUSED";$("badge").textContent="PAUSED";publishOverlay()}else if(e.data===0){if(data.repeat&&playerReady)player.seekTo(0,true);else playNext()}else if(e.data===3){$("status").textContent="BUFFERING";publishOverlay()}}
-function initPlayer(){player=new YT.Player("ytplayer",{height:"100%",width:"100%",videoId:"",playerVars:{playsinline:1,rel:0,iv_load_policy:3},events:{onReady:()=>{playerReady=true;player.setVolume(data.volume);if(data.queueIndex>=0)player.cueVideoById(data.queue[data.queueIndex].id)},onStateChange:onPlayerState,onError:()=>{toast("This video cannot be embedded. Try another link.");$("status").textContent="UNAVAILABLE";isPlaying=false;$("play").textContent="▶"}}})}
+function initPlayer(){player=new YT.Player("ytplayer",{height:"100%",width:"100%",videoId:"",playerVars:{playsinline:1,rel:0,iv_load_policy:3},events:{onReady:()=>{playerReady=true;player.setVolume(0);if(data.queueIndex>=0)player.cueVideoById(data.queue[data.queueIndex].id)},onStateChange:onPlayerState,onError:()=>{toast("This video cannot be embedded. Try another link.");$("status").textContent="UNAVAILABLE";isPlaying=false;$("play").textContent="▶"}}})}
 window.onYouTubeIframeAPIReady=initPlayer;const yt=document.createElement("script");yt.src="https://www.youtube.com/iframe_api";document.head.append(yt);
 $("add").onclick=()=>{const id=getVideoId($("link").value);if(!id){toast("Enter a valid YouTube video URL.");return}if(songExists(data.library,id)){toast("That song is already in your library.");return}const title=$("songTitle").value.trim()||"YouTube video";const artist=$("songArtist").value.trim();const song={id,title:title.slice(0,100),artist:artist.slice(0,100)};data.library.push(song);$("link").value="";$("songTitle").value="";$("songArtist").value="";scheduleSave();renderAll();toast("Added to your library")};
 $("link").onkeydown=e=>{if(e.key==="Enter")$("add").click()};$("songTitle").onkeydown=e=>{if(e.key==="Enter")$("add").click()};$("songArtist").onkeydown=e=>{if(e.key==="Enter")$("add").click()};
@@ -164,7 +164,7 @@ $("clear").onclick=()=>{data.queue=[];stopPlayback();toast("Queue cleared")};
 $("play").onclick=togglePlay;$("next").onclick=playNext;$("prev").onclick=playPrevious;
 $("shuffle").onclick=()=>{data.shuffle=!data.shuffle;scheduleSave();renderAll();toast(data.shuffle?"Shuffle enabled":"Shuffle disabled")};
 $("repeat").onclick=()=>{data.repeat=!data.repeat;scheduleSave();renderAll();toast(data.repeat?"Repeat enabled":"Repeat disabled")};
-$("vol").oninput=e=>{data.volume=+e.target.value;$("volnum").textContent=data.volume+"%";if(playerReady)player.setVolume(data.volume);scheduleSave()};
+$("vol").oninput=e=>{data.volume=+e.target.value;$("volnum").textContent=data.volume+"%";if(playerReady)player.setVolume(0);scheduleSave();publishOverlay()};
 try{data=cleanData(JSON.parse(localStorage.getItem("streamtuneData")||"null"))}catch{data=emptyData()}
 selectedPlaylistId=data.activePlaylistId;renderAll();if(data.queueIndex>=0&&data.queue[data.queueIndex]){$("current").textContent=data.queue[data.queueIndex].title;$("details").textContent=data.queue[data.queueIndex].artist||"YouTube";$("badge").textContent="READY";$("empty").style.display="none"}
 connectFirebase();
