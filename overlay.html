@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d18">
+<title>StreamTune Mini Player</title>
+<style>
+:root{color-scheme:dark;--blue:#3996ff;--muted:#9aacc4;--text:#f1f6ff}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);display:flex;align-items:center;justify-content:center;padding:5px}
+.player{width:100%;max-width:760px;min-height:100px;padding:15px 18px 13px;border:1px solid #315176;border-radius:15px;background:linear-gradient(115deg,rgba(9,19,34,.97),rgba(17,39,66,.96));box-shadow:0 8px 28px #0006;display:grid;grid-template-columns:44px minmax(0,1fr);gap:13px;align-items:center}
+.logo{width:44px;height:44px;border-radius:13px;background:linear-gradient(145deg,#3295ff,#1450b8);display:grid;place-items:center;font-size:25px;font-weight:700}
+.content{min-width:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.labels{min-width:0}
+.song{font-size:16px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.artist{font-size:12px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.state{flex:none;font-size:9px;font-weight:800;letter-spacing:1px;color:#8dc6ff;border:1px solid #315b86;background:#102b49;border-radius:99px;padding:5px 8px}
+.progress-row{display:flex;align-items:center;gap:9px;margin-top:11px}
+.time{font-size:9px;color:#a4b5ca;font-variant-numeric:tabular-nums;min-width:29px}
+.track{height:5px;background:#2b3e57;border-radius:99px;overflow:hidden;flex:1}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#2585ff,#79c2ff);border-radius:99px}
+@media(max-width:340px){.player{padding:11px;grid-template-columns:36px minmax(0,1fr);gap:9px}.logo{width:36px;height:36px;font-size:21px}.song{font-size:13px}.artist{font-size:10px}.state{font-size:8px;padding:4px 6px}}
+</style>
+</head>
+<body>
+<div class="player">
+ <div class="logo">♫</div>
+ <div class="content">
+  <div class="top">
+   <div class="labels"><div class="song" id="song">StreamTune</div><div class="artist" id="artist">Waiting for music…</div></div>
+   <span class="state" id="state">CONNECTING</span>
+  </div>
+  <div class="progress-row"><span class="time" id="elapsed">0:00</span><div class="track"><div class="fill" id="fill"></div></div><span class="time" id="total">0:00</span></div>
+ </div>
+</div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getDatabase,ref,onValue} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+const firebaseConfig={
+ apiKey:"AIzaSyCDq7ATIKckRgr3STq41bUkz3ZRDy5lvU_P8",
+ authDomain:"leaderboard-186dc.firebaseapp.com",
+ databaseURL:"https://leaderboard-186dc-default-rtdb.firebaseio.com",
+ projectId:"leaderboard-186dc",
+ storageBucket:"leaderboard-186dc.firebasestorage.app",
+ messagingSenderId:"575588383327",
+ appId:"1:575588383327:web:6b44b2567c60d627ddf9ea"
+};
+const $=id=>document.getElementById(id);
+const room=new URLSearchParams(location.search).get("room");
+let latest={title:"StreamTune",artist:"Waiting for music…",position:0,duration:0,playing:false,updatedAt:Date.now()};
+function time(v){v=Math.max(0,Math.floor(Number(v)||0));return Math.floor(v/60)+":"+String(v%60).padStart(2,"0")}
+function render(){
+ $("song").textContent=latest.title||"Nothing playing";
+ $("artist").textContent=latest.artist||"Add song and artist details in StreamTune";
+ $("state").textContent=latest.playing?"PLAYING":latest.title?"PAUSED":"IDLE";
+ const elapsed=latest.position+(latest.playing?(Date.now()-latest.updatedAt)/1000:0);
+ const current=latest.duration>0?Math.min(elapsed,latest.duration):elapsed;
+ $("elapsed").textContent=time(current);
+ $("total").textContent=latest.duration>0?time(latest.duration):"--:--";
+ $("fill").style.width=latest.duration>0?Math.min(100,current/latest.duration*100)+"%":"0%";
+}
+if(!room){$("song").textContent="Mini-player not configured";$("artist").textContent="Copy the mini-player URL from your StreamTune control page.";$("state").textContent="SETUP";throw new Error("Missing StreamTune room key")}
+try{
+ const app=initializeApp(firebaseConfig);
+ const auth=getAuth(app);
+ const db=getDatabase(app);
+ await signInAnonymously(auth);
+ onValue(ref(db,"streamtune/overlays/"+room),snap=>{
+  const v=snap.val();
+  if(v){latest={title:String(v.title||""),artist:String(v.artist||""),position:Number(v.position)||0,duration:Number(v.duration)||0,playing:!!v.playing,updatedAt:Number(v.updatedAt)||Date.now()};render()}
+  else{$("state").textContent="WAITING"}
+ },error=>{$("state").textContent="NO SYNC";$("artist").textContent="Check the Firebase overlay database rules.";console.error(error)});
+ setInterval(render,250);
+}catch(e){$("state").textContent="NO SYNC";$("artist").textContent="Firebase connection failed. Check anonymous sign-in and database rules.";console.error(e)}
+</script>
+</body>
+</html>
