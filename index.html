@@ -103,9 +103,26 @@ async function connectFirebase(){
     if(!data.overlayRoomId){data.overlayRoomId=makeId()+makeId();scheduleSave()}
     overlayRef=ref(db,"streamtune/overlays/"+data.overlayRoomId);updateOverlayLink();publishOverlay();
     syncStatus("Synced to Firebase","ok");
-   },error=>{console.error(error);cloudReady=false;syncStatus("Firebase unavailable","bad")});
+   },error=>{
+    console.error("Firebase database listener:",error);
+    cloudReady=false;
+    syncStatus("Database error: "+(error.code||"unknown"),"bad");
+    toast("Firebase database error ("+(error.code||"unknown")+"): "+(error.message||"Check Realtime Database rules."));
+   });
+  },error=>{
+   console.error("Firebase auth state:",error);
+   cloudReady=false;
+   syncStatus("Auth error: "+(error.code||"unknown"),"bad");
+   toast("Firebase auth error ("+(error.code||"unknown")+"): "+(error.message||""));
   });
- }catch(error){console.error("Firebase connection:",error);syncStatus("Local save only — Firebase setup needed","bad");toast("Firebase needs Anonymous Auth and database rules enabled.")}
+ }catch(error){
+  console.error("Firebase connection:",error);
+  const code=error?.code||"unknown";
+  const message=error?.message||String(error);
+  cloudReady=false;
+  syncStatus("Firebase error: "+code,"bad");
+  toast("Firebase sign-in failed ("+code+"): "+message);
+ }
 }
 function getVideoId(value){try{const u=new URL(value.trim());let id="";if(u.hostname==="youtu.be")id=u.pathname.split("/").filter(Boolean)[0]||"";else if(u.hostname.includes("youtube.com")){if(u.pathname==="/watch")id=u.searchParams.get("v")||"";else if(/^\/(shorts|embed|live)\//.test(u.pathname))id=u.pathname.split("/")[2]||""}return /^[\w-]{11}$/.test(id)?id:null}catch{return null}}
 function songExists(list,id){return list.some(x=>x.id===id)}
