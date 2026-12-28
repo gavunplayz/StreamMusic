@@ -102,7 +102,7 @@ async function connectFirebase(){
     if(remote){applyData(remote)}
     cloudReady=true;
     if(!data.overlayRoomId){data.overlayRoomId=makeId()+makeId();scheduleSave()}
-    overlayRef=ref(db,"streamtune/overlays/"+data.overlayRoomId);updateOverlayLink();if(overlayUnsubscribe)overlayUnsubscribe();overlayUnsubscribe=onValue(overlayRef,s=>{const v=s.val();if(v)applyOverlayState(v)});publishOverlay();
+    overlayRef=ref(db,"streamtune/overlays/"+data.overlayRoomId);updateOverlayLink();if(overlayUnsubscribe)overlayUnsubscribe();overlayUnsubscribe=onValue(overlayRef,s=>{const v=s.val();if(v)applyOverlayState(v);else publishOverlay()});
     syncStatus("Synced to Firebase","ok");
    },error=>{
     console.error("Firebase database listener:",error);
