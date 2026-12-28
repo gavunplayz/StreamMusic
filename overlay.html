@@ -53,7 +53,7 @@ const firebaseConfig={
 const $=id=>document.getElementById(id);
 const room=new URLSearchParams(location.search).get("room");
 let latest={title:"StreamTune",artist:"Waiting for music…",videoId:"",position:0,duration:0,playing:false,volume:65,updatedAt:Date.now()};
-let player=null,playerReady=false,loadedVideoId="",lastSeekAt=0,advancing=false;
+let player=null,playerReady=false,loadedVideoId="",lastSeekAt=0,advancing=false;\nconst clockId=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());\nlet clockBusy=false;
 function time(v){v=Math.max(0,Math.floor(Number(v)||0));return Math.floor(v/60)+":"+String(v%60).padStart(2,"0")}
 function render(){
  $("song").textContent=latest.title||"Nothing playing";
@@ -66,6 +66,30 @@ function render(){
  $("fill").style.width=latest.duration>0?Math.min(100,current/latest.duration*100)+"%":"0%";
 }
 async function advanceQueue(expectedVideoId,expectedIndex,expectedUpdatedAt){if(!room||advancing)return;advancing=true;try{const roomRef=ref(db,"streamtune/overlays/"+room);const result=await runTransaction(roomRef,current=>{if(!current||current.videoId!==expectedVideoId||Number(current.queueIndex)!==expectedIndex||Number(current.updatedAt)!==expectedUpdatedAt)return;const queue=Array.isArray(current.queue)?current.queue:[];if(!queue.length)return;let next=expectedIndex;if(current.repeat){next=expectedIndex}else if(current.shuffle&&queue.length>1){next=Math.floor(Math.random()*queue.length);if(next===expectedIndex)next=(next+1)%queue.length}else{next=expectedIndex+1}if(next<0||next>=queue.length){return {...current,title:"",artist:"",videoId:"",queueIndex:-1,position:0,duration:0,playing:false,updatedAt:Date.now()}}const song=queue[next];return {...current,title:String(song.title||"YouTube video"),artist:String(song.artist||""),videoId:String(song.id),queueIndex:next,position:0,duration:0,playing:true,updatedAt:Date.now()}});if(!result.committed)console.info("Queue already advanced by another synced overlay or manager.");}catch(error){console.error("Automatic queue advance failed:",error);$("state").textContent="QUEUE SYNC ERROR";$("artist").textContent="Firebase denied queue advancement. Check overlay write permissions."}finally{advancing=false}}
+async function publishClock(){
+ if(!room||!db||!playerReady||!latest.playing||!latest.videoId||clockBusy)return;
+ clockBusy=true;
+ try{
+  const roomRef=ref(db,"streamtune/overlays/"+room);
+  const now=Date.now();
+  const result=await runTransaction(roomRef,current=>{
+   if(!current||!current.playing||String(current.videoId)!==latest.videoId)return;
+   const leaseUntil=Number(current.clockLeaseUntil)||0;
+   const owner=String(current.clockOwner||"");
+   if(owner&&owner!==clockId&&leaseUntil>now)return;
+   let position=Number(current.position)||0,duration=Number(current.duration)||0;
+   try{position=player.getCurrentTime()||position;duration=player.getDuration()||duration}catch{}
+   return {...current,position,duration,updatedAt:now,clockOwner:clockId,clockLeaseUntil:now+5000};
+  },{applyLocally:false});
+  if(result.committed&&result.snapshot.exists()){
+   const v=result.snapshot.val();
+   if(v&&v.clockOwner===clockId){
+    latest.position=Number(v.position)||0;latest.duration=Number(v.duration)||0;latest.updatedAt=Number(v.updatedAt)||now;
+   }
+  }
+ }catch(error){console.warn("Playback clock update failed:",error)}
+ finally{clockBusy=false}
+}
 function syncPlayer(){
  if(!playerReady||!latest.videoId)return;
  try{
@@ -90,7 +114,7 @@ function syncPlayer(){
 function onYouTubeIframeAPIReady(){
  player=new YT.Player("ytplayer",{width:"100%",height:"100%",videoId:"",playerVars:{playsinline:1,rel:0,controls:1,modestbranding:1},events:{
   onReady:()=>{playerReady=true;syncPlayer()},
-  onStateChange:e=>{if(e.data===1)$("state").textContent="PLAYING";else if(e.data===2)$("state").textContent="PAUSED";else if(e.data===3)$("state").textContent="BUFFERING";else if(e.data===0)advanceQueue(latest.videoId,Number.isInteger(latest.queueIndex)?latest.queueIndex:-1,latest.updatedAt)},
+  onStateChange:e=>{if(e.data===1){$("state").textContent="PLAYING";publishClock()}else if(e.data===2)$("state").textContent="PAUSED";else if(e.data===3)$("state").textContent="BUFFERING";else if(e.data===0)advanceQueue(latest.videoId,Number.isInteger(latest.queueIndex)?latest.queueIndex:-1,latest.updatedAt)},
   onError:e=>{$("state").textContent="VIDEO UNAVAILABLE";console.warn("YouTube player error",e.data)}
  }});
 }
@@ -113,7 +137,7 @@ if(!room){
   },error=>{$("state").textContent="NO SYNC";$("artist").textContent="Check the Firebase overlay database rules.";console.error(error)});
  }catch(e){$("state").textContent="NO SYNC";$("artist").textContent="Firebase connection failed. Check anonymous sign-in and database rules.";console.error(e)}
 }
-setInterval(()=>{render();syncPlayer()},1000);
+setInterval(()=>{render();syncPlayer();publishClock()},1000);
 </script>
 </body>
 </html>
