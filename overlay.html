@@ -53,7 +53,9 @@ const firebaseConfig={
 const $=id=>document.getElementById(id);
 const room=new URLSearchParams(location.search).get("room");
 let latest={title:"StreamTune",artist:"Waiting for music…",videoId:"",position:0,duration:0,playing:false,volume:65,updatedAt:Date.now()};
-let player=null,playerReady=false,loadedVideoId="",lastSeekAt=0,advancing=false;\nconst clockId=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());\nlet clockBusy=false;
+let player=null,playerReady=false,loadedVideoId="",lastSeekAt=0,advancing=false;
+const clockId=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());
+let clockBusy=false;
 function time(v){v=Math.max(0,Math.floor(Number(v)||0));return Math.floor(v/60)+":"+String(v%60).padStart(2,"0")}
 function render(){
  $("song").textContent=latest.title||"Nothing playing";
