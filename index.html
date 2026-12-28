@@ -72,7 +72,7 @@ const firebaseConfig = {
 const $ = id => document.getElementById(id);
 const emptyData = () => ({library:[],queue:[],playlists:[],activePlaylistId:null,queueIndex:-1,shuffle:false,repeat:false,volume:65,overlayRoomId:null});
 let data = emptyData(), currentTab = "library", selectedPlaylistId = null, player = null, playerReady = false, isPlaying = false, cloudReady = false, applyingRemote = false, saveTimer = null, dbRef = null;
-let auth = null, db = null, unsubscribe = null, overlayRef = null;
+let auth = null, db = null, unsubscribe = null, overlayUnsubscribe = null, overlayRef = null;
 function toast(message){$("toast").textContent=message;$("toast").classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>$("toast").classList.remove("show"),2500)}
 function syncStatus(message,kind){$("syncText").textContent=message;$("syncDot").className="dot"+(kind==="ok"?" ok":kind==="bad"?" bad":"")}
 function cleanData(value){
@@ -102,7 +102,7 @@ async function connectFirebase(){
     if(remote){applyData(remote)}
     cloudReady=true;
     if(!data.overlayRoomId){data.overlayRoomId=makeId()+makeId();scheduleSave()}
-    overlayRef=ref(db,"streamtune/overlays/"+data.overlayRoomId);updateOverlayLink();onValue(overlayRef,s=>{const v=s.val();if(v)applyOverlayState(v)});publishOverlay();
+    overlayRef=ref(db,"streamtune/overlays/"+data.overlayRoomId);updateOverlayLink();if(overlayUnsubscribe)overlayUnsubscribe();overlayUnsubscribe=onValue(overlayRef,s=>{const v=s.val();if(v)applyOverlayState(v)});publishOverlay();
     syncStatus("Synced to Firebase","ok");
    },error=>{
     console.error("Firebase database listener:",error);
