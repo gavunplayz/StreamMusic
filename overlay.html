@@ -53,7 +53,7 @@ const firebaseConfig={
 const $=id=>document.getElementById(id);
 const room=new URLSearchParams(location.search).get("room");
 let latest={title:"StreamTune",artist:"Waiting for music…",videoId:"",position:0,duration:0,playing:false,volume:65,updatedAt:Date.now()};
-let player=null,playerReady=false,loadedVideoId="",lastSeekAt=0,advancing=false;
+let player=null,playerReady=false,loadedVideoId="",lastSeekAt=0,advancing=false,db=null;
 const clockId=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());
 let clockBusy=false;
 function time(v){v=Math.max(0,Math.floor(Number(v)||0));return Math.floor(v/60)+":"+String(v%60).padStart(2,"0")}
@@ -79,8 +79,8 @@ async function publishClock(){
    const leaseUntil=Number(current.clockLeaseUntil)||0;
    const owner=String(current.clockOwner||"");
    if(owner&&owner!==clockId&&leaseUntil>now)return;
-   let position=Number(current.position)||0,duration=Number(current.duration)||0;
-   try{position=player.getCurrentTime()||position;duration=player.getDuration()||duration}catch{}
+   let position=Math.max(0,Math.floor(Number(current.position)||0))+1,duration=Number(current.duration)||0;
+   try{const liveDuration=player.getDuration()||0;if(liveDuration>0)duration=liveDuration}catch{}
    return {...current,position,duration,updatedAt:now,clockOwner:clockId,clockLeaseUntil:now+5000};
   },{applyLocally:false});
   if(result.committed&&result.snapshot.exists()){
@@ -128,12 +128,13 @@ if(!room){
  $("state").textContent="SETUP";
 }else{
  try{
-  const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app);
+  const app=initializeApp(firebaseConfig),auth=getAuth(app);db=getDatabase(app);
   await signInAnonymously(auth);
   onValue(ref(db,"streamtune/overlays/"+room),snap=>{
    const v=snap.val();
    if(v){
     latest={title:String(v.title||""),artist:String(v.artist||""),videoId:String(v.videoId||""),position:Number(v.position)||0,duration:Number(v.duration)||0,playing:!!v.playing,volume:Number.isFinite(Number(v.volume))?Number(v.volume):65,queueIndex:Number.isInteger(v.queueIndex)?v.queueIndex:-1,queue:Array.isArray(v.queue)?v.queue:[],shuffle:!!v.shuffle,repeat:!!v.repeat,updatedAt:Number(v.updatedAt)||Date.now()};
+    if(playerReady&&latest.playing&&loadedVideoId!==latest.videoId){lastSeekAt=Date.now();}
     render();syncPlayer();
    }else{$("state").textContent="WAITING"}
   },error=>{$("state").textContent="NO SYNC";$("artist").textContent="Check the Firebase overlay database rules.";console.error(error)});
