@@ -67,7 +67,36 @@ function render(){
  $("total").textContent=latest.duration>0?time(latest.duration):"--:--";
  $("fill").style.width=latest.duration>0?Math.min(100,current/latest.duration*100)+"%":"0%";
 }
-async function advanceQueue(expectedVideoId,expectedIndex,expectedUpdatedAt){if(!room||advancing)return;advancing=true;try{const roomRef=ref(db,"streamtune/overlays/"+room);const result=await runTransaction(roomRef,current=>{if(!current||current.videoId!==expectedVideoId||Number(current.queueIndex)!==expectedIndex)return;const queue=Array.isArray(current.queue)?current.queue:[];if(!queue.length)return;let next=expectedIndex;if(current.repeat){next=expectedIndex}else if(current.shuffle&&queue.length>1){next=Math.floor(Math.random()*queue.length);if(next===expectedIndex)next=(next+1)%queue.length}else{next=expectedIndex+1}if(next<0||next>=queue.length){return {...current,title:"",artist:"",videoId:"",queueIndex:-1,position:0,duration:0,playing:false,updatedAt:Date.now()}}const song=queue[next];return {...current,title:String(song.title||"YouTube video"),artist:String(song.artist||""),videoId:String(song.id),queueIndex:next,position:0,duration:0,playing:true,updatedAt:Date.now()}});if(!result.committed)console.info("Queue already advanced by another synced overlay or manager.");}catch(error){console.error("Automatic queue advance failed:",error);$("state").textContent="QUEUE SYNC ERROR";$("artist").textContent="Firebase denied queue advancement. Check overlay write permissions."}finally{advancing=false}}
+async function advanceQueue(expectedVideoId,expectedIndex,expectedUpdatedAt){
+ if(!room||advancing)return;
+ advancing=true;
+ try{
+  const roomRef=ref(db,"streamtune/overlays/"+room);
+  const result=await runTransaction(roomRef,current=>{
+   if(!current||current.videoId!==expectedVideoId||Number(current.queueIndex)!==expectedIndex)return;
+   const queue=Array.isArray(current.queue)?current.queue.slice():[];
+   if(!queue.length||expectedIndex<0||expectedIndex>=queue.length)return;
+   const completed=queue.splice(expectedIndex,1)[0];
+   let nextIndex=-1;
+   if(current.repeat){
+    queue.push(completed);
+    nextIndex=Math.min(expectedIndex,queue.length-1);
+   }else if(queue.length){
+    nextIndex=current.shuffle?Math.floor(Math.random()*queue.length):Math.min(expectedIndex,queue.length-1);
+   }
+   if(nextIndex<0||!queue[nextIndex]){
+    return {...current,queue,queueIndex:-1,title:"",artist:"",videoId:"",position:0,duration:0,playing:false,updatedAt:Date.now(),clockOwner:"",clockLeaseUntil:0};
+   }
+   const song=queue[nextIndex];
+   return {...current,queue,queueIndex:nextIndex,title:String(song.title||"YouTube video"),artist:String(song.artist||""),videoId:String(song.id),position:0,duration:0,playing:true,updatedAt:Date.now(),clockOwner:"",clockLeaseUntil:0};
+  });
+  if(!result.committed)console.info("Queue already advanced by another synced overlay or manager.");
+ }catch(error){
+  console.error("Automatic queue advance failed:",error);
+  $("state").textContent="QUEUE SYNC ERROR";
+  $("artist").textContent="Firebase denied queue advancement. Check overlay write permissions.";
+ }finally{advancing=false}
+}
 async function publishClock(){
  if(!room||!db||!playerReady||!latest.playing||!latest.videoId||clockBusy)return;
  clockBusy=true;
