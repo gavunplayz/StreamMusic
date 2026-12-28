@@ -187,7 +187,8 @@ try{data=cleanData(JSON.parse(localStorage.getItem("streamtuneData")||"null"))}c
 selectedPlaylistId=data.activePlaylistId;renderAll();if(data.queueIndex>=0&&data.queue[data.queueIndex]){$("current").textContent=data.queue[data.queueIndex].title;$("details").textContent=data.queue[data.queueIndex].artist||"YouTube";$("badge").textContent="READY";$("empty").style.display="none"}
 connectFirebase();
 setInterval(()=>{if(playerReady&&isPlaying){const duration=player.getDuration(),time=player.getCurrentTime();if(duration>0)$("bar").style.width=(time/duration*100)+"%"}},1000);
-setInterval(()=>{if(overlayRef)publishOverlay()},2000);
+// Playback position is extrapolated by each overlay from the last state update.
+// Do not periodically republish stale manager state: overlays own end-of-song transitions.
 </script>
 </body>
 </html>
